@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plugg.app</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;--s1:#101010;--s2:#151515;--s3:#1a1a1a;
+  --b1:#1e1e1e;--b2:#282828;--b3:#333;
+  --t1:#f0f0f0;--t2:#999;--t3:#555;--t4:#333;
+  --green:#00ff88;--red:#ff3b3b;--yellow:#ffd600;--blue:#4d9fff;--purple:#b06aff;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--b2)}
+.page{display:none;min-height:100vh}.page.active{display:block;animation:up .2s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:900px;margin:0 auto;padding:48px 20px 120px}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,8,8,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:50px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.1em;cursor:pointer;user-select:none}
+.logo span{color:var(--green)}
+.tnav-row{display:flex;gap:2px}
+.tnav{padding:5px 12px;border:none;background:transparent;color:var(--t3);font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .12s}
+.tnav:hover{color:var(--t1)}
+.tnav.on{color:var(--green);background:rgba(0,255,136,.07)}
+.tgap{height:50px}
+
+/* ════════════════════════════════
+   SPLASH — choose mode
+════════════════════════════════ */
+.splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;position:relative}
+.splash::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(0,255,136,.04) 0%,transparent 70%);pointer-events:none}
+.splash-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.25em;color:var(--t3);text-transform:uppercase;margin-bottom:16px}
+.splash-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,10vw,7rem);line-height:.9;letter-spacing:.04em;margin-bottom:8px}
+.splash-title .g{color:var(--green)}
+.splash-sub{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:var(--t3);margin-bottom:52px;line-height:1.8}
+
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%;max-width:780px;margin-bottom:36px}
+.mode-tile{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:28px 22px;cursor:pointer;transition:all .2s;text-align:left;position:relative;overflow:hidden}
+.mode-tile::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,136,.04) 0%,transparent 60%);opacity:0;transition:opacity .2s}
+.mode-tile:hover{border-color:var(--b3);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.mode-tile:hover::after{opacity:1}
+.mode-tile.green-tile:hover{border-color:rgba(0,255,136,.4);box-shadow:0 12px 40px rgba(0,255,136,.08)}
+.mode-tile.blue-tile:hover{border-color:rgba(77,159,255,.4);box-shadow:0 12px 40px rgba(77,159,255,.08)}
+.mode-tile.purple-tile:hover{border-color:rgba(176,106,255,.4);box-shadow:0 12px 40px rgba(176,106,255,.08)}
+.mode-tile.yellow-tile:hover{border-color:rgba(255,214,0,.4);box-shadow:0 12px 40px rgba(255,214,0,.08)}
+.mt-icon{font-size:2.2rem;margin-bottom:12px;display:block}
+.mt-name{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.06em;margin-bottom:6px}
+.mt-name.g{color:var(--green)}.mt-name.b{color:var(--blue)}.mt-name.p{color:var(--purple)}.mt-name.y{color:var(--yellow)}
+.mt-desc{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--t3);line-height:1.6}
+
+.splash-join{display:flex;gap:8px;align-items:center}
+.splash-join-inp{padding:10px 14px;background:var(--s1);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font-family:'IBM Plex Mono',monospace;font-size:.85rem;letter-spacing:.15em;text-transform:uppercase;outline:none;width:200px;transition:border-color .12s}
+.splash-join-inp:focus{border-color:rgba(0,255,136,.4)}
+.splash-join-inp::placeholder{text-transform:none;letter-spacing:normal;color:var(--t4);font-size:.74rem}
+.sj-btn{padding:10px 16px;background:var(--green);border:none;border-radius:3px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.08em;cursor:pointer;transition:all .12s}
+.sj-btn:hover{background:#00e678}
+.join-err{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--red);margin-top:7px;display:none}
+
+/* ════════════════════════════════
+   QUIZ APP (frågesätt)
+════════════════════════════════ */
+.sec-label{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);display:block;margin-bottom:10px}
+.editor-top{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--b1)}
+.ename{flex:1;background:transparent;border:none;color:var(--t1);font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.06em;outline:none}
+.ename::placeholder{color:var(--b3)}
+.back-btn{padding:7px 14px;background:transparent;border:1px solid var(--b2);border-radius:3px;color:var(--t3);font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .12s;white-space:nowrap}
+.back-btn:hover{border-color:var(--t2);color:var(--t1)}
+
+.add-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.atb{display:flex;align-items:center;gap:7px;padding:9px 14px;background:var(--s1);border:1px solid var(--b1);border-radius:3px;color:var(--t2);cursor:pointer;transition:all .12s}
+.atb:hover{border-color:var(--b3);color:var(--t1);background:var(--s2)}
+.atb-ico{font-size:1rem}.atb-lbl{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
+
+.q-card{background:var(--s1);border:1px solid var(--b1);border-radius:4px;margin-bottom:9px;overflow:hidden}
+.q-top{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--s2);border-bottom:1px solid var(--b1)}
+.qbadge{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:2px 7px;border-radius:2px}
+.bT{background:rgba(77,159,255,.1);color:var(--blue);border:1px solid rgba(77,159,255,.2)}
+.bM{background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.15)}
+.bF{background:rgba(255,214,0,.08);color:var(--yellow);border:1px solid rgba(255,214,0,.15)}
+.qnum{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--t3);margin-left:auto}
+.qdel{width:22px;height:22px;border:1px solid var(--b2);border-radius:2px;background:transparent;color:var(--t3);cursor:pointer;font-size:.65rem;display:flex;align-items:center;justify-content:center;transition:all .1s}
+.qdel:hover{border-color:var(--red);color:var(--red)}
+.q-body{padding:13px}
+.fl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--t3);display:block;margin-bottom:4px;margin-top:9px}
+.fl:first-child{margin-top:0}
+.qi,.qt{width:100%;padding:8px 11px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;color:var(--t1);font-family:'IBM Plex Sans',sans-serif;font-size:.86rem;outline:none;transition:border-color .12s;resize:none}
+.qi:focus,.qt:focus{border-color:rgba(0,255,136,.3);background:#111}
+.mc-list{display:flex;flex-direction:column;gap:5px;margin-top:5px}
+.mc-row{display:flex;align-items:center;gap:6px}
+.mc-cb{accent-color:var(--green);width:13px;height:13px;flex-shrink:0;cursor:pointer}
+.mc-row .qi{flex:1;padding:7px 10px;font-size:.83rem}
+.mc-del{width:20px;height:20px;min-width:20px;border:1px solid var(--b1);border-radius:2px;background:transparent;color:var(--t3);cursor:pointer;font-size:.6rem;display:flex;align-items:center;justify-content:center;transition:all .1s}
+.mc-del:hover{border-color:var(--red);color:var(--red)}
+.aob{margin-top:5px;padding:4px 9px;border:1px dashed var(--b2);border-radius:2px;background:transparent;color:var(--t3);font-family:'IBM Plex Mono',monospace;font-size:.65rem;cursor:pointer;transition:all .1s}
+.aob:hover{border-color:var(--green);color:var(--green)}
+.mcc-row{display:flex;align-items:center;gap:7px;margin-top:7px;padding-top:7px;border-top:1px solid var(--b1)}
+.mcc-row label{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--t3)}
+.mcc-inp{width:48px;padding:3px 7px;font-size:.74rem;font-family:'IBM Plex Mono',monospace;background:var(--s3);border:1px solid var(--b1);border-radius:2px;color:var(--t1);outline:none}
+.fill-prev{background:var(--s3);border:1px solid var(--b1);border-radius:3px;padding:8px 11px;font-size:.83rem;line-height:2.4;margin-top:4px;min-height:38px}
+.btag{display:inline-block;border-bottom:1.5px solid var(--yellow);padding:0 2px;color:var(--yellow);font-family:'IBM Plex Mono',monospace;font-size:.72rem}
+.fhint{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--t3);margin-top:3px}
+
+.share-box{background:var(--s1);border:1px solid var(--b1);border-radius:5px;padding:18px;margin-top:18px}
+.share-ttl{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;margin-bottom:12px}
+.vis-row{display:flex;gap:7px;margin-bottom:12px}
+.vbtn{flex:1;padding:10px 8px;border:1px solid var(--b2);border-radius:3px;background:var(--s3);color:var(--t3);font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .12s;text-align:center;line-height:1.6}
+.vbtn:hover{border-color:var(--b3);color:var(--t1)}
+.vbtn.sel{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.05)}
+.pub-btn{width:100%;padding:12px;background:var(--green);border:none;border-radius:3px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.1em;cursor:pointer;transition:all .12s}
+.pub-btn:hover{background:#00e678}
+.pub-btn:disabled{opacity:.3;cursor:not-allowed}
+.share-res{display:none;margin-top:12px;padding:12px;background:var(--s2);border:1px solid var(--b1);border-radius:3px}
+.share-code{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.3em;color:var(--green)}
+.share-desc{font-family:'IBM Plex Mono',monospace;font-size:.64rem;color:var(--t3);margin-top:2px}
+.copy-lnk{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--blue);cursor:pointer;margin-top:5px;display:inline-block}
+.copy-lnk:hover{color:var(--t1)}
+.ctag{display:none;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--green);margin-left:6px}
+
+/* RUN CHOOSER */
+.run-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--b1)}
+.run-ttl{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em}
+.rmode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rmc{border:1px solid var(--b2);border-radius:4px;padding:20px 16px;cursor:pointer;transition:all .12s;background:var(--s1)}
+.rmc:hover{border-color:var(--b3)}
+.rmc.sel{border-color:var(--green);background:rgba(0,255,136,.04)}
+.rmc .chk{float:right;color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:.74rem;display:none}
+.rmc.sel .chk{display:inline}
+.rmc-ico{font-size:1.5rem;margin-bottom:8px}
+.rmc-name{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.06em;margin-bottom:3px}
+.rmc-desc{font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--t3);line-height:1.5}
+.sett-box{background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:13px;margin-bottom:16px}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b1)}
+.tog-row:last-child{border-bottom:none}
+.tog-row label{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--t2);cursor:pointer}
+.tog{accent-color:var(--green);width:14px;height:14px;cursor:pointer}
+.go-btn{width:100%;padding:14px;background:var(--green);border:none;border-radius:3px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.12em;cursor:pointer;transition:all .12s}
+.go-btn:hover{background:#00e678;box-shadow:0 4px 20px rgba(0,255,136,.18)}
+.go-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* TEST UI */
+.test-hdr{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.prog-tr{flex:1;height:2px;background:var(--b1)}
+.prog-fi{height:100%;background:var(--green);transition:width .4s ease}
+.tmeta{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--t3);white-space:nowrap}
+.tcard{background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:24px;margin-bottom:12px}
+.tqtype{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:9px}
+.tq{font-size:clamp(.95rem,2.3vw,1.12rem);font-weight:500;line-height:1.6;margin-bottom:16px;color:var(--t1)}
+.test-opts{display:flex;flex-direction:column;gap:6px}
+.topt{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--b1);border-radius:3px;cursor:pointer;transition:all .1s;background:var(--s3);user-select:none}
+.topt:hover{border-color:var(--b3);background:var(--s2)}
+.topt.sel{border-color:var(--green);background:rgba(0,255,136,.06)}
+.topt.c{border-color:var(--green);background:rgba(0,255,136,.1)}
+.topt.w{border-color:var(--red);background:rgba(255,59,59,.07)}
+.topt.miss{border-color:rgba(0,255,136,.2);opacity:.5}
+.topt input[type=checkbox]{accent-color:var(--green);pointer-events:none;width:13px;height:13px}
+.opt-lbl{flex:1;font-size:.86rem}
+.opt-ic{font-family:'IBM Plex Mono',monospace;font-size:.76rem;min-width:13px}
+.fill-line{font-size:.95rem;line-height:3.2}
+.tfi{display:inline-block;border:none;border-bottom:1.5px solid var(--yellow);background:transparent;font-family:'IBM Plex Mono',monospace;font-size:.86rem;color:var(--yellow);text-align:center;padding:0 3px;outline:none;min-width:88px}
+.tfi:focus{border-color:#fff;color:#fff}
+.tfi.c{border-color:var(--green);color:var(--green)}.tfi.w{border-color:var(--red);color:var(--red)}
+.tans{width:100%;padding:10px 12px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;color:var(--t1);font-family:'IBM Plex Sans',sans-serif;font-size:.9rem;outline:none;resize:none;min-height:72px;transition:border-color .12s}
+.tans:focus{border-color:rgba(0,255,136,.3);background:#111}
+.tans.c{border-color:var(--green)}.tans.w{border-color:var(--red)}
+.tfb{padding:8px 12px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:.72rem;margin-bottom:10px;display:none;animation:up .12s ease}
+.tfb.c{background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.14);display:block}
+.tfb.w{background:rgba(255,59,59,.07);color:var(--red);border:1px solid rgba(255,59,59,.12);display:block}
+.ck-btn{width:100%;padding:12px;background:var(--green);border:none;border-radius:3px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.1em;cursor:pointer;transition:all .12s}
+.ck-btn:hover{background:#00e678}
+.hint-sm{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--t4);margin-top:6px}
+
+/* EXAM */
+.exam-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px;padding-bottom:13px;border-bottom:1px solid var(--b1)}
+.exam-ttl{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em}
+.exam-cnt{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--t3)}
+.exam-block{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--b1)}
+.enum{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--b2);line-height:1;min-width:34px;padding-top:2px}
+.ebody{flex:1}
+.eqtype{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+.eqtext{font-size:.96rem;font-weight:500;color:var(--t1);line-height:1.6;margin-bottom:12px}
+.exam-txt{width:100%;padding:9px 12px;background:var(--s2);border:1px solid var(--b1);border-radius:3px;color:var(--t1);font-family:'IBM Plex Sans',sans-serif;font-size:.86rem;outline:none;resize:none;min-height:60px;transition:border-color .12s}
+.exam-txt:focus{border-color:rgba(0,255,136,.3)}
+.exam-opts{display:flex;flex-direction:column;gap:5px}
+.eopt{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--b1);border-radius:3px;cursor:pointer;transition:all .1s;background:var(--s2);user-select:none;font-size:.85rem}
+.eopt:hover{border-color:var(--b3)}
+.eopt.sel{border-color:var(--green);background:rgba(0,255,136,.06)}
+.eopt input[type=checkbox]{accent-color:var(--green);pointer-events:none;width:13px;height:13px}
+.efi{display:inline-block;border:none;border-bottom:1.5px solid var(--yellow);background:transparent;font-family:'IBM Plex Mono',monospace;font-size:.84rem;color:var(--yellow);text-align:center;padding:0 3px;outline:none;min-width:88px}
+.efi:focus{border-color:#fff;color:#fff}
+.exam-fill-line{font-size:.92rem;line-height:3.2}
+.sub-btn{width:100%;padding:15px;background:var(--green);border:none;border-radius:3px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.1em;cursor:pointer;transition:all .12s;margin-top:24px}
+.sub-btn:hover{background:#00e678;box-shadow:0 4px 20px rgba(0,255,136,.18)}
+
+/* FACIT */
+.facit-hdr{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:13px;border-bottom:1px solid var(--b1)}
+.facit-ttl{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em}
+.spill{font-family:'IBM Plex Mono',monospace;font-size:.74rem;padding:4px 11px;border:1px solid var(--green);color:var(--green);background:rgba(0,255,136,.06);border-radius:2px}
+.facit-b{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--b1)}
+.fnum{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--b2);min-width:32px;line-height:1;padding-top:2px}
+.fbody{flex:1}
+.fqtxt{font-size:.8rem;color:var(--t3);margin-bottom:7px}
+.fans-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:5px}
+.fans-col{flex:1;min-width:90px}
+.fans-lbl{font-family:'IBM Plex Mono',monospace;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--t4);margin-bottom:2px}
+.ya{font-size:.85rem;font-weight:500}
+.ya.c{color:var(--green)}.ya.w{color:var(--red)}
+.ca{font-size:.85rem;font-weight:500;color:var(--green)}
+.verd{display:flex;align-items:center;gap:5px;margin-top:5px}
+.vdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.vdot.c{background:var(--green)}.vdot.w{background:var(--red)}
+.vtxt{font-family:'IBM Plex Mono',monospace;font-size:.64rem}
+.vtxt.c{color:var(--green)}.vtxt.w{color:var(--red)}
+
+/* RESULTS */
+.res-wrap{padding:8px 0}
+.res-big{display:flex;align-items:flex-end;gap:11px;margin-bottom:3px}
+.res-pct{font-family:'Bebas Neue',sans-serif;font-size:5rem;line-height:1;color:var(--green)}
+.res-of{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--t3);padding-bottom:9px}
+.res-msg{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.06em;margin-bottom:20px}
+.res-stats{display:flex;gap:9px;margin-bottom:20px;flex-wrap:wrap}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:3px;padding:10px 16px}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:1.7rem}
+.sn.g{color:var(--green)}.sn.r{color:var(--red)}.sn.w{color:var(--t1)}
+.sl{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--t3);letter-spacing:.14em;text-transform:uppercase}
+.res-acts{display:flex;gap:7px;flex-wrap:wrap}
+.rb{padding:9px 18px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .12s;border:1px solid transparent}
+.rb.p{background:var(--green);color:#000;border-color:var(--green)}.rb.p:hover{background:#00e678}
+.rb.g{background:transparent;border-color:var(--b2);color:var(--t3)}.rb.g:hover{border-color:var(--t2);color:var(--t1)}
+.miss-sec{margin-top:24px}
+.miss-lbl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+.mi{background:var(--s1);border:1px solid rgba(255,59,59,.14);border-radius:3px;padding:10px 13px;margin-bottom:6px}
+.mi-q{font-size:.74rem;color:var(--t3);margin-bottom:2px}
+.mi-a{font-size:.82rem;font-weight:600;color:var(--green)}
+.mi-y{font-size:.72rem;color:var(--red);margin-top:2px}
+
+/* ════════════════════════════════
+   MATTE
+════════════════════════════════ */
+.math-wrap{max-width:600px;margin:0 auto}
+.math-header{text-align:center;margin-bottom:36px}
+.math-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.06em;color:var(--blue);margin-bottom:6px}
+.math-sub{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--t3)}
+.math-mode-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.math-mode-btn{padding:8px 16px;border:1px solid var(--b2);border-radius:3px;background:var(--s1);color:var(--t3);font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .12s}
+.math-mode-btn:hover{border-color:var(--b3);color:var(--t1)}
+.math-mode-btn.on{border-color:var(--blue);color:var(--blue);background:rgba(77,159,255,.07)}
+.math-sett{background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:16px;margin-bottom:20px}
+.math-sett-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1)}
+.math-sett-row:last-child{border-bottom:none}
+.math-sett-row label{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--t2)}
+.math-sett-row input[type=number]{width:72px;padding:4px 8px;background:var(--s3);border:1px solid var(--b1);border-radius:2px;color:var(--t1);font-family:'IBM Plex Mono',monospace;font-size:.78rem;outline:none}
+.math-start-btn{width:100%;padding:13px;background:var(--blue);border:none;border-radius:3px;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.1em;cursor:pointer;transition:all .12s;margin-bottom:28px}
+.math-start-btn:hover{background:#3a7de8;box-shadow:0 4px 20px rgba(77,159,255,.2)}
+
+.math-q-card{background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:32px;text-align:center;margin-bottom:16px}
+.math-q-num{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:var(--t3);margin-bottom:16px}
+.math-expr{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:.04em;color:var(--t1);margin-bottom:4px;line-height:1}
+.math-expr .op{color:var(--blue)}
+.math-input-row{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:20px}
+.math-inp{width:160px;padding:12px 16px;background:var(--s3);border:1px solid var(--b1);border-radius:3px;color:var(--t1);font-family:'IBM Plex Mono',monospace;font-size:1.4rem;text-align:center;outline:none;transition:border-color .12s}
+.math-inp:focus{border-color:rgba(77,159,255,.5)}
+.math-inp.c{border-color:var(--green);color:var(--green)}
+.math-inp.w{border-color:var(--red);color:var(--red)}
+.math-ck-btn{padding:12px 20px;background:var(--blue);border:none;border-radius:3px;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.1em;cursor:pointer;transition:all .12s}
+.math-ck-btn:hover{background:#3a7de8}
+.math-fb{padding:8px 16px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:.74rem;margin-bottom:10px;display:none;text-align:center;animation:up .12s ease}
+.math-fb.c{background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.14);display:block}
+.math-fb.w{background:rgba(255,59,59,.07);color:var(--red);border:1px solid rgba(255,59,59,.12);display:block}
+.math-prog{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.math-prog-track{flex:1;height:2px;background:var(--b1)}
+.math-prog-fill{height:100%;background:var(--blue);transition:width .4s ease}
+.math-meta{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--t3);white-space:nowrap}
+.math-res-score{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;line-height:1;color:var(--blue);margin-bottom:4px}
+
+/* ════════════════════════════════
+   TEMPLATES
+════════════════════════════════ */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:32px}
+.tpl-card{background:var(--s1);border:1px solid var(--b1);border-radius:5px;padding:20px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.tpl-card:hover{border-color:var(--b3);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.tpl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.tpl-card.green-t::before{background:var(--green)}
+.tpl-card.blue-t::before{background:var(--blue)}
+.tpl-card.purple-t::before{background:var(--purple)}
+.tpl-card.yellow-t::before{background:var(--yellow)}
+.tpl-subject{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.tpl-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.06em;margin-bottom:6px}
+.tpl-meta{font-family:'IBM Plex Mono',monospace;font-size:.64rem;color:var(--t3);display:flex;gap:10px}
+
+/* EMPTY */
+.empty-s{text-align:center;padding:44px 20px;color:var(--t4)}
+.empty-ic{font-size:2rem;margin-bottom:9px;opacity:.4}
+.empty-tx{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--t3);line-height:1.7}
+
+hr.div{border:none;border-top:1px solid var(--b1);margin:28px 0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo" onclick="goSplash()">PLUGG<span>.</span></div>
+  <div class="tnav-row">
+    <button class="tnav on" id="tn-splash" onclick="goSplash()">Hem</button>
+    <button class="tnav" id="tn-quiz" onclick="goQuiz()">Frågesätt</button>
+    <button class="tnav" id="tn-math" onclick="goMath()">Matte</button>
+    <button class="tnav" id="tn-tpl" onclick="goTemplates()">Templates</button>
+  </div>
+</div>
+<div class="tgap"></div>
+
+<!-- ══════════════ SPLASH ══════════════ -->
+<div class="page active" id="pg-splash">
+  <div class="splash">
+    <div class="splash-eyebrow">Plugg.app · Välj ett läge</div>
+    <div class="splash-title">VAD VILL<br>DU <span class="g">GÖRA?</span></div>
+    <div class="splash-sub">Välj ett läge nedan för att komma igång direkt</div>
+    <div class="mode-grid">
+      <div class="mode-tile green-tile" onclick="goQuiz()">
+        <span class="mt-icon">📝</span>
+        <div class="mt-name g">PLUGGA TILL PROV</div>
+        <div class="mt-desc">Skapa egna frågesätt med text-, klick- och lucktextfrågor. Kör som test eller prov.</div>
+      </div>
+      <div class="mode-tile blue-tile" onclick="goMath()">
+        <span class="mt-icon">🔢</span>
+        <div class="mt-name b">MATTE</div>
+        <div class="mt-desc">Träna addition, subtraktion, multiplikation och division. Välj svårighetsgrad.</div>
+      </div>
+      <div class="mode-tile purple-tile" onclick="goTemplates()">
+        <span class="mt-icon">📚</span>
+        <div class="mt-name p">TEMPLATES</div>
+        <div class="mt-desc">Färdiga frågesätt i geografi, historia, svenska och mer. Starta direkt.</div>
+      </div>
+      <div class="mode-tile yellow-tile" onclick="showJoin()">
+        <span class="mt-icon">🔗</span>
+        <div class="mt-name y">ANSLUT MED KOD</div>
+        <div class="mt-desc">Ange en delningskod för att ansluta till ett frågesätt som någon delat med dig.</div>
+      </div>
+    </div>
+    <div class="splash-join" id="join-area" style="display:none;flex-direction:column;align-items:center;gap:8px">
+      <div style="display:flex;gap:8px">
+        <input class="splash-join-inp" id="join-inp" placeholder="Ange kod (6 tecken)..." maxlength="6"
+          oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
+          onkeydown="if(event.key==='Enter')joinCode()">
+        <button class="sj-btn" onclick="joinCode()">Gå →</button>
+      </div>
+      <div class="join-err" id="join-err">Ingen frågesätt hittades med den koden.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<div class="page" id="pg-quiz">
+  <div class="wrap">
+    <div class="editor-top">
+      <button class="back-btn" onclick="goSplash()">← Hem</button>
+      <input class="ename" id="set-name" placeholder="Namnlöst frågesätt..." maxlength="60">
+    </div>
+    <span class="sec-label">Lägg till fråga</span>
+    <div class="add-row">
+      <button class="atb" onclick="addQ('text')"><span class="atb-ico">📝</span><span class="atb-lbl">Textfråga</span></button>
+      <button class="atb" onclick="addQ('multi')"><span class="atb-ico">☑</span><span class="atb-lbl">Klickfråga</span></button>
+      <button class="atb" onclick="addQ('fill')"><span class="atb-ico">✏</span><span class="atb-lbl">Lucktextfråga</span></button>
+    </div>
+    <div id="q-list">
+      <div class="empty-s" id="q-empty"><div class="empty-ic">☝</div><div class="empty-tx">Tryck på en knapp ovan för att lägga till en fråga.</div></div>
+    </div>
+    <div id="run-area"></div>
+    <div class="share-box" id="share-box">
+      <div class="share-ttl">Dela frågesättet</div>
+      <div class="vis-row">
+        <div class="vbtn sel" id="vb-priv" onclick="setVis('private')">🔒 Privat<br><span style="font-size:.56rem;opacity:.6">Kräver kod</span></div>
+        <div class="vbtn" id="vb-pub" onclick="setVis('public')">🌐 Offentlig<br><span style="font-size:.56rem;opacity:.6">Syns för alla</span></div>
+      </div>
+      <button class="pub-btn" id="pub-btn" onclick="publishSet()" disabled>Publicera →</button>
+      <div class="share-res" id="share-res">
+        <div class="share-code" id="share-code"></div>
+        <div class="share-desc" id="share-desc"></div>
+        <div class="copy-lnk" onclick="copyCode()">Kopiera kod <span class="ctag" id="ctag">✓ kopierad!</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RUN CHOOSER -->
+<div class="page" id="pg-run">
+  <div class="wrap" id="run-wrap"></div>
+</div>
+
+<!-- TEST -->
+<div class="page" id="pg-test">
+  <div class="wrap" id="test-wrap"></div>
+</div>
+
+<!-- EXAM -->
+<div class="page" id="pg-exam">
+  <div class="wrap" id="exam-wrap"></div>
+</div>
+
+<!-- ══════════════ MATTE ══════════════ -->
+<div class="page" id="pg-math">
+  <div class="wrap">
+    <div class="math-wrap" id="math-wrap"></div>
+  </div>
+</div>
+
+<!-- ══════════════ TEMPLATES ══════════════ -->
+<div class="page" id="pg-tpl">
+  <div class="wrap">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+      <button class="back-btn" onclick="goSplash()">← Hem</button>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.06em">Templates</div>
+    </div>
+    <div class="tpl-grid" id="tpl-grid"></div>
+  </div>
+</div>
+
+<!-- VIEW SET (from code) -->
+<div class="page" id="pg-view">
+  <div class="wrap" id="view-wrap"></div>
+</div>
+
+<script>
+// ─── GLOBAL ───────────────────────────────────────────
+let questions = [];
+let visibility = 'private';
+let publishedSets = {};
+
+let testQs=[], tIdx=0, tCorrect=0, tWrong=0, tAnswered=false, tMissed=[];
+let examQsSnap=[];
+let runMode='test';
+let currentRunQs=[];
+
+// ─── MATH STATE ───────────────────────────────────────
+let mathOps=['+'], mathMin=1, mathMax=20, mathTotal=10;
+let mathQs=[], mathIdx=0, mathCorrect=0, mathAnswered=false;
+
+// ─── NAV ──────────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  document.querySelectorAll('.tnav').forEach(n=>n.classList.remove('on'));
+  const m={splash:'tn-splash',quiz:'tn-quiz',run:'tn-quiz',test:'tn-quiz',exam:'tn-quiz',math:'tn-math',tpl:'tn-tpl',view:'tn-splash'};
+  if(m[id])document.getElementById(m[id]).classList.add('on');
+  window.scrollTo(0,0);
+}
+function goSplash(){showPage('splash');}
+function goQuiz(){showPage('quiz');updatePubBtn();}
+function goMath(){showPage('math');renderMathSetup();}
+function goTemplates(){renderTemplates();showPage('tpl');}
+
+function showJoin(){
+  const a=document.getElementById('join-area');
+  a.style.display=a.style.display==='none'?'flex':'none';
+  if(a.style.display!=='none')document.getElementById('join-inp').focus();
+}
+
+// ─── EDITOR ──────────────────────────────────────────
+function addQ(type){
+  const idx=questions.length;
+  document.getElementById('q-empty')?.remove();
+  if(type==='text'){questions.push({type:'text',q:'',a:''});appendTextCard(idx);}
+  else if(type==='multi'){questions.push({type:'multi',q:'',options:[{text:'',correct:false},{text:'',correct:false},{text:'',correct:false},{text:'',correct:false}],requiredCorrect:0});appendMultiCard(idx);}
+  else{questions.push({type:'fill',q:'',blanks:[''],fullText:''});appendFillCard(idx);}
+  updateRunArea();updatePubBtn();
+  setTimeout(()=>{const c=document.querySelectorAll('.q-card');c[c.length-1]?.scrollIntoView({behavior:'smooth',block:'center'});},60);
+}
+
+function appendTextCard(idx){
+  const d=document.createElement('div');d.className='q-card';d.id=`qc${idx}`;
+  d.innerHTML=`<div class="q-top"><span class="qbadge bT">Textfråga</span><span class="qnum">#${idx+1}</span><button class="qdel" onclick="removeQ(${idx})">✕</button></div>
+  <div class="q-body">
+    <span class="fl">Fråga</span><input class="qi" placeholder="Skriv frågan..." onblur="questions[${idx}].q=this.value;updatePubBtn()">
+    <span class="fl">Svar</span><textarea class="qt" rows="2" placeholder="Rätt svar..." onblur="questions[${idx}].a=this.value;updatePubBtn()"></textarea>
+  </div>`;
+  document.getElementById('q-list').appendChild(d);
+}
+
+function appendMultiCard(idx){
+  const d=document.createElement('div');d.className='q-card';d.id=`qc${idx}`;
+  d.innerHTML=`<div class="q-top"><span class="qbadge bM">Klickfråga</span><span class="qnum">#${idx+1}</span><button class="qdel" onclick="removeQ(${idx})">✕</button></div>
+  <div class="q-body">
+    <span class="fl">Fråga</span><input class="qi" placeholder="Skriv frågan..." onblur="questions[${idx}].q=this.value;updatePubBtn()">
+    <span class="fl">Alternativ — kryssa i de rätta</span>
+    <div class="mc-list" id="mcl${idx}"></div>
+    <button class="aob" onclick="addOpt(${idx})">+ Alternativ</button>
+    <div class="mcc-row"><label>Antal rätta att välja:</label><input class="mcc-inp" type="number" min="0" value="0" onblur="questions[${idx}].requiredCorrect=parseInt(this.value)||0"><span style="font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--t3)">(0=alla)</span></div>
+  </div>`;
+  document.getElementById('q-list').appendChild(d);
+  questions[idx].options.forEach((_,oi)=>appendOpt(idx,oi));
+}
+
+function appendOpt(qi,oi){
+  const r=document.createElement('div');r.className='mc-row';r.id=`mcr${qi}x${oi}`;
+  r.innerHTML=`<input type="checkbox" class="mc-cb" id="mcb${qi}x${oi}" onchange="questions[${qi}].options[${oi}].correct=this.checked;updatePubBtn()">
+    <input class="qi" placeholder="Alternativ ${oi+1}" onblur="questions[${qi}].options[${oi}].text=this.value;updatePubBtn()">
+    <button class="mc-del" onclick="removeOpt(${qi},${oi})">✕</button>`;
+  document.getElementById(`mcl${qi}`)?.appendChild(r);
+}
+
+function addOpt(qi){const oi=questions[qi].options.length;questions[qi].options.push({text:'',correct:false});appendOpt(qi,oi);}
+
+function removeOpt(qi,oi){
+  questions[qi].options.splice(oi,1);
+  const mcl=document.getElementById(`mcl${qi}`);
+  if(mcl){mcl.innerHTML='';questions[qi].options.forEach((_,i)=>appendOpt(qi,i));}
+  updatePubBtn();
+}
+
+function appendFillCard(idx){
+  const d=document.createElement('div');d.className='q-card';d.id=`qc${idx}`;
+  d.innerHTML=`<div class="q-top"><span class="qbadge bF">Lucktextfråga</span><span class="qnum">#${idx+1}</span><button class="qdel" onclick="removeQ(${idx})">✕</button></div>
+  <div class="q-body">
+    <span class="fl">Mening — använd ___ för varje lucka</span>
+    <textarea class="qt" rows="3" id="ftmpl${idx}" placeholder="Solen är i ___ och det är ___ grader." oninput="updateFillPrev(${idx})"></textarea>
+    <div class="fhint">Skriv ___ (tre understreck) där luckorna ska vara</div>
+    <span class="fl" style="margin-top:7px">Förhandsgranskning</span>
+    <div class="fill-prev" id="fprev${idx}"><em style="color:var(--t3);font-size:.78rem">Skriv ovan...</em></div>
+    <span class="fl">Rätta svar (ett per rad)</span>
+    <textarea class="qt" rows="2" id="fans${idx}" placeholder="Svar 1&#10;Svar 2..." oninput="updateFillAns(${idx})"></textarea>
+  </div>`;
+  document.getElementById('q-list').appendChild(d);
+}
+
+function updateFillPrev(idx){
+  const t=document.getElementById(`ftmpl${idx}`)?.value||'';
+  questions[idx].q=t;questions[idx].fullText=t;
+  const cnt=(t.match(/___/g)||[]).length;
+  const cur=questions[idx].blanks||[];
+  while(cur.length<cnt)cur.push('');
+  questions[idx].blanks=cur.slice(0,Math.max(cnt,1));
+  let h=esc(t);
+  questions[idx].blanks.forEach(b=>{h=h.replace('___',`<span class="btag">[${b||'?'}]</span>`);});
+  const p=document.getElementById(`fprev${idx}`);
+  if(p)p.innerHTML=h||'<em style="color:var(--t3);font-size:.78rem">Skriv ovan...</em>';
+  updatePubBtn();
+}
+
+function updateFillAns(idx){
+  const v=document.getElementById(`fans${idx}`)?.value||'';
+  questions[idx].blanks=v.split('\n').map(l=>l.trim()).filter(l=>l);
+  if(!questions[idx].blanks.length)questions[idx].blanks=[''];
+  updatePubBtn();
+}
+
+function removeQ(idx){
+  questions.splice(idx,1);
+  rebuildQDOM();updateRunArea();updatePubBtn();
+}
+
+function rebuildQDOM(){
+  const list=document.getElementById('q-list');list.innerHTML='';
+  if(!questions.length){
+    list.innerHTML='<div class="empty-s" id="q-empty"><div class="empty-ic">☝</div><div class="empty-tx">Tryck på en knapp ovan för att lägga till en fråga.</div></div>';
+    return;
+  }
+  questions.forEach((q,idx)=>{
+    if(q.type==='text'){appendTextCard(idx);const c=document.getElementById(`qc${idx}`);const ins=c.querySelectorAll('.qi,.qt');if(ins[0])ins[0].value=q.q||'';if(ins[1])ins[1].value=q.a||'';}
+    else if(q.type==='multi'){appendMultiCard(idx);const c=document.getElementById(`qc${idx}`);const qi=c.querySelector('.qi');if(qi)qi.value=q.q||'';q.options.forEach((o,oi)=>{const cb=document.getElementById(`mcb${idx}x${oi}`);if(cb)cb.checked=o.correct;const ri=c.querySelectorAll('.mc-row .qi')[oi];if(ri)ri.value=o.text||'';});}
+    else if(q.type==='fill'){appendFillCard(idx);const t=document.getElementById(`ftmpl${idx}`);if(t){t.value=q.q||'';updateFillPrev(idx);}const a=document.getElementById(`fans${idx}`);if(a)a.value=(q.blanks||[]).join('\n');}
+  });
+}
+
+function syncFromDOM(){
+  questions.forEach((q,idx)=>{
+    const card=document.getElementById(`qc${idx}`);if(!card)return;
+    if(q.type==='text'){const ins=card.querySelectorAll('.qi,.qt');if(ins[0])q.q=ins[0].value;if(ins[1])q.a=ins[1].value;}
+    else if(q.type==='multi'){const qi=card.querySelector('.qi');if(qi)q.q=qi.value;q.options.forEach((o,oi)=>{const cb=document.getElementById(`mcb${idx}x${oi}`);const inp=card.querySelectorAll('.mc-row .qi')[oi];if(cb)o.correct=cb.checked;if(inp)o.text=inp.value;});}
+    else if(q.type==='fill'){const t=document.getElementById(`ftmpl${idx}`);if(t){q.q=t.value;q.fullText=t.value;}const a=document.getElementById(`fans${idx}`);if(a)q.blanks=a.value.split('\n').map(l=>l.trim()).filter(l=>l)||[''];}
+  });
+}
+
+function isValid(q){
+  if(!q.q||!q.q.trim())return false;
+  if(q.type==='text')return q.a&&q.a.trim();
+  if(q.type==='multi')return q.options.some(o=>o.text&&o.text.trim()&&o.correct);
+  if(q.type==='fill')return q.blanks&&q.blanks.some(b=>b&&b.trim());
+  return false;
+}
+
+function updatePubBtn(){syncFromDOM();const b=document.getElementById('pub-btn');if(b)b.disabled=questions.filter(isValid).length===0;}
+
+function updateRunArea(){
+  const area=document.getElementById('run-area');
+  if(!area)return;
+  const valid=questions.filter(isValid);
+  if(!valid.length){area.innerHTML='';return;}
+  area.innerHTML=`<div style="margin-bottom:20px">
+    <button class="go-btn" onclick="openRunChooser(questions.filter(isValid))">▶ Starta provet</button>
+  </div>`;
+}
+
+// ─── SHARE ────────────────────────────────────────────
+function setVis(v){visibility=v;document.getElementById('vb-priv').classList.toggle('sel',v==='private');document.getElementById('vb-pub').classList.toggle('sel',v==='public');}
+
+function publishSet(){
+  syncFromDOM();
+  const valid=questions.filter(isValid);if(!valid.length)return;
+  const title=document.getElementById('set-name').value.trim()||'Namnlöst frågesätt';
+  const code=genCode();
+  publishedSets[code]={title,questions:JSON.parse(JSON.stringify(valid)),visibility,code};
+  document.getElementById('share-res').style.display='block';
+  document.getElementById('share-code').textContent=code;
+  document.getElementById('share-desc').textContent=(visibility==='public'?'🌐 Offentlig · ':'🔒 Privat · ')+valid.length+' frågor';
+}
+
+function copyCode(){const c=document.getElementById('share-code').textContent;navigator.clipboard.writeText(c).catch(()=>{});const t=document.getElementById('ctag');t.style.display='inline';setTimeout(()=>t.style.display='none',1500);}
+function genCode(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=ch[Math.floor(Math.random()*ch.length)];return c;}
+
+// ─── JOIN ─────────────────────────────────────────────
+function joinCode(){
+  const c=document.getElementById('join-inp').value.trim().toUpperCase();
+  const err=document.getElementById('join-err');
+  if(!publishedSets[c]){err.style.display='block';return;}
+  err.style.display='none';
+  viewSet(c);
+}
+
+function viewSet(code){
+  const s=publishedSets[code];if(!s)return;
+  document.getElementById('view-wrap').innerHTML=`
+    <div style="margin-bottom:8px"><button class="back-btn" onclick="goSplash()">← Hem</button></div>
+    <div style="background:var(--s1);border:1px solid var(--b1);border-radius:5px;padding:24px;margin-bottom:16px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--t3);margin-bottom:5px">Kod: ${code}</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.06em;margin-bottom:5px">${esc(s.title)}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--t3);margin-bottom:18px">${s.questions.length} frågor</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="go-btn" style="width:auto;padding:11px 24px" onclick="openRunChooser(publishedSets['${code}'].questions)">▶ Starta</button>
+      </div>
+    </div>`;
+  showPage('view');
+}
+
+// ─── RUN CHOOSER ──────────────────────────────────────
+function openRunChooser(qs){
+  currentRunQs=[...qs];
+  runMode='test';
+  document.getElementById('run-wrap').innerHTML=`
+    <div class="run-hdr">
+      <div class="run-ttl">Välj läge</div>
+      <button class="back-btn" onclick="history.back()">← Tillbaka</button>
+    </div>
+    <div class="rmode-grid">
+      <div class="rmc sel" id="rm-test" onclick="selRunMode('test')"><span class="chk">✓</span><div class="rmc-ico">⚡</div><div class="rmc-name">Test</div><div class="rmc-desc">En fråga i taget. Direkt feedback.</div></div>
+      <div class="rmc" id="rm-exam" onclick="selRunMode('exam')"><span class="chk">✓</span><div class="rmc-ico">📋</div><div class="rmc-name">Prov</div><div class="rmc-desc">Alla frågor på en sida. Facit sist.</div></div>
+    </div>
+    <span class="sec-label">Inställningar</span>
+    <div class="sett-box">
+      <div class="tog-row"><label for="ss">Blanda ordning</label><input type="checkbox" class="tog" id="ss" checked></div>
+      <div class="tog-row"><label for="sa">Visa rätt svar vid fel</label><input type="checkbox" class="tog" id="sa" checked></div>
+      <div class="tog-row"><label for="sf">Tillåt nästan rätt</label><input type="checkbox" class="tog" id="sf" checked></div>
+    </div>
+    <button class="go-btn" onclick="launchRun()">Starta →</button>`;
+  showPage('run');
+}
+
+function selRunMode(m){runMode=m;document.getElementById('rm-test')?.classList.toggle('sel',m==='test');document.getElementById('rm-exam')?.classList.toggle('sel',m==='exam');}
+function launchRun(){if(runMode==='test')launchTest(currentRunQs);else launchExam(currentRunQs);}
+function getSh(){return document.getElementById('ss')?.checked??true;}
+function getSa(){return document.getElementById('sa')?.checked??true;}
+function getSf(){return document.getElementById('sf')?.checked??true;}
+
+// ─── TEST ─────────────────────────────────────────────
+function launchTest(qs){
+  testQs=getSh()?shuffleArr([...qs]):[...qs];
+  tIdx=0;tCorrect=0;tWrong=0;tAnswered=false;tMissed=[];
+  showPage('test');renderTQ();
+}
+
+function renderTQ(){
+  if(tIdx>=testQs.length){renderTRes();return;}
+  const q=testQs[tIdx];
+  tAnswered=false;
+  const pct=(tIdx/testQs.length)*100;
+  document.getElementById('test-wrap').innerHTML=`
+    <div class="test-hdr">
+      <span class="tmeta">${tIdx+1}/${testQs.length}</span>
+      <div class="prog-tr"><div class="prog-fi" style="width:${pct}%"></div></div>
+      <span class="tmeta">✓${tCorrect} ✗${tWrong}</span>
+    </div>
+    <div class="tcard">${buildTCard(q)}</div>
+    <div class="tfb" id="tfb"></div>
+    <button class="ck-btn" id="ckbtn" onclick="checkT()">Kontrollera svar</button>
+    <div class="hint-sm">Enter = kontrollera / nästa</div>`;
+  setTimeout(()=>document.querySelector('.tans,.tfi')?.focus(),60);
+}
+
+function buildTCard(q){
+  if(q.type==='text')return `<div class="tqtype">Textfråga</div><div class="tq">${esc(q.q)}</div>
+    <textarea class="tans" id="tans" placeholder="Ditt svar..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();checkT()}"></textarea>`;
+  if(q.type==='multi'){const n=q.requiredCorrect||q.options.filter(o=>o.correct).length;
+    return `<div class="tqtype">Klickfråga — välj ${n}</div><div class="tq">${esc(q.q)}</div>
+    <div class="test-opts">${q.options.map((o,i)=>`<div class="topt" id="to${i}" onclick="togTO(${i})"><input type="checkbox" id="tcb${i}"><span class="opt-lbl">${esc(o.text)}</span><span class="opt-ic" id="toi${i}"></span></div>`).join('')}</div>`;}
+  if(q.type==='fill'){let h=esc(q.fullText||q.q);q.blanks.forEach((b,i)=>{const w=Math.max(88,b.length*12+22);h=h.replace('___',`<input class="tfi" id="tfi${i}" style="width:${w}px" onkeydown="if(event.key==='Enter')checkT()">`)});
+    return `<div class="tqtype">Lucktextfråga</div><div class="fill-line">${h}</div>`;}
+}
+
+function togTO(i){if(tAnswered)return;const cb=document.getElementById(`tcb${i}`);cb.checked=!cb.checked;document.getElementById(`to${i}`).classList.toggle('sel',cb.checked);}
+
+function checkT(){
+  if(tAnswered){tIdx++;renderTQ();return;}
+  const q=testQs[tIdx];tAnswered=true;
+  if(q.type==='text'){
+    const inp=document.getElementById('tans');
+    const uv=inp.value.trim().toLowerCase(),cv=(q.a||'').trim().toLowerCase();
+    const ok=uv===cv||(getSf()&&sim(uv,cv)>.82);
+    if(ok){tCorrect++;inp.className='tans c';setTFB('c','✓ Rätt!'+(uv!==cv?` (Exakt: "${q.a}")`:''));}
+    else{tWrong++;inp.className='tans w';tMissed.push({q:q.q,a:q.a,yours:inp.value.trim()});setTFB('w',getSa()?`✗ Fel. Rätt: "${q.a}"`:'✗ Fel!');}
+  }else if(q.type==='multi'){
+    const n=q.requiredCorrect||q.options.filter(o=>o.correct).length;let uc=0,uw=0;
+    q.options.forEach((o,i)=>{const cb=document.getElementById(`tcb${i}`),opt=document.getElementById(`to${i}`),oi=document.getElementById(`toi${i}`),chk=cb&&cb.checked;
+      if(o.correct&&chk){uc++;opt.className='topt c';oi.textContent='✓';}
+      else if(!o.correct&&chk){uw++;opt.className='topt w';oi.textContent='✗';}
+      else if(o.correct&&!chk){opt.className='topt miss';oi.textContent='○';}
+    });
+    const ok=uc===n&&uw===0;
+    if(ok){tCorrect++;setTFB('c',`✓ Rätt! ${uc}/${n} markerade.`);}
+    else{tWrong++;tMissed.push({q:q.q,a:q.options.filter(o=>o.correct).map(o=>o.text).join(', '),yours:''});setTFB('w',`✗ ${uc}/${n} rätt, ${uw} felaktiga.`);}
+  }else if(q.type==='fill'){
+    let allOk=true,bad=[];
+    q.blanks.forEach((b,i)=>{const inp=document.getElementById(`tfi${i}`);if(!inp)return;
+      const uv=inp.value.trim().toLowerCase(),cv=b.trim().toLowerCase();
+      const ok=uv===cv||(getSf()&&sim(uv,cv)>.82);
+      inp.className='tfi '+(ok?'c':'w');inp.readOnly=true;
+      if(!ok){allOk=false;bad.push(`"${b}"`);}
+    });
+    if(allOk){tCorrect++;setTFB('c','✓ Alla luckor rätt!');}
+    else{tWrong++;tMissed.push({q:q.q,a:q.blanks.join(', '),yours:''});setTFB('w',getSa()?`✗ Rätta: ${bad.join(', ')}`:'✗ Fel!');}
+  }
+  document.getElementById('ckbtn').textContent=tIdx+1<testQs.length?'Nästa fråga →':'Visa resultat →';
+}
+function setTFB(t,m){const e=document.getElementById('tfb');e.className='tfb '+t;e.textContent=m;}
+
+function renderTRes(){
+  const tot=testQs.length,pct=Math.round((tCorrect/tot)*100);
+  const msg=pct>=90?'🏆 Suverän!':pct>=70?'💪 Bra kämpat!':pct>=50?'📚 Halvvägs!':'🔁 Öva mer!';
+  let miss='';
+  if(tMissed.length)miss=`<div class="miss-sec"><div class="miss-lbl">Missade frågor</div>${tMissed.map(m=>`<div class="mi"><div class="mi-q">❓ ${esc(m.q)}</div><div class="mi-a">✓ ${esc(m.a)}</div>${m.yours?`<div class="mi-y">✗ Ditt: ${esc(m.yours)}</div>`:''}</div>`).join('')}</div>`;
+  document.getElementById('test-wrap').innerHTML=`<div class="res-wrap">
+    <div class="res-big"><div class="res-pct">${pct}%</div><div class="res-of">${tCorrect} av ${tot} rätt</div></div>
+    <div class="res-msg">${msg}</div>
+    <div class="res-stats"><div class="sc"><div class="sn g">${tCorrect}</div><div class="sl">Rätt</div></div><div class="sc"><div class="sn r">${tWrong}</div><div class="sl">Fel</div></div><div class="sc"><div class="sn w">${tot}</div><div class="sl">Totalt</div></div></div>
+    <div class="res-acts">
+      ${tMissed.length?`<button class="rb p" onclick="launchTest(tMissed.map(m=>testQs.find(q=>q.q===m.q)||{type:'text',q:m.q,a:m.a}))">Öva missade (${tMissed.length})</button>`:''}
+      <button class="rb p" onclick="launchTest(currentRunQs)">Kör igen</button>
+      <button class="rb g" onclick="goSplash()">Hem</button>
+    </div>${miss}</div>`;
+}
+
+// ─── EXAM ─────────────────────────────────────────────
+function launchExam(qs){
+  examQsSnap=getSh()?shuffleArr([...qs]):[...qs];
+  const ttl=document.getElementById('set-name')?.value.trim()||'Prov';
+  const blocks=examQsSnap.map((q,idx)=>{
+    let a='';
+    if(q.type==='text')a=`<textarea class="exam-txt" id="eq${idx}" rows="3" placeholder="Ditt svar..."></textarea>`;
+    else if(q.type==='multi'){const n=q.requiredCorrect||q.options.filter(o=>o.correct).length;
+      a=`<div style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--t3);margin-bottom:6px">Välj ${n}</div>
+      <div class="exam-opts">${q.options.map((o,oi)=>`<div class="eopt" id="eo${idx}x${oi}" onclick="togEO(${idx},${oi})"><input type="checkbox" id="ecb${idx}x${oi}"><span>${esc(o.text)}</span></div>`).join('')}</div>`;}
+    else if(q.type==='fill'){let h=esc(q.fullText||q.q);q.blanks.forEach((b,bi)=>{const w=Math.max(88,b.length*12+22);h=h.replace('___',`<input class="efi" id="efi${idx}x${bi}" style="width:${w}px">`);});a=`<div class="exam-fill-line">${h}</div>`;}
+    return `<div class="exam-block"><div class="enum">${idx+1}</div><div class="ebody"><div class="eqtype">${{text:'Textfråga',multi:'Klickfråga',fill:'Lucktextfråga'}[q.type]}</div><div class="eqtext">${esc(q.q)}</div>${a}</div></div>`;
+  }).join('');
+  document.getElementById('exam-wrap').innerHTML=`
+    <div style="margin-bottom:8px"><button class="back-btn" onclick="openRunChooser(currentRunQs)">← Byt läge</button></div>
+    <div class="exam-hdr"><div class="exam-ttl">${esc(ttl)}</div><div class="exam-cnt">${examQsSnap.length} frågor</div></div>
+    ${blocks}
+    <button class="sub-btn" onclick="submitExam()">Lämna in och se facit →</button>`;
+  showPage('exam');
+}
+
+function togEO(qi,oi){const cb=document.getElementById(`ecb${qi}x${oi}`);if(!cb)return;cb.checked=!cb.checked;document.getElementById(`eo${qi}x${oi}`)?.classList.toggle('sel',cb.checked);}
+
+function submitExam(){
+  let tok=0;
+  const res=examQsSnap.map((q,idx)=>{
+    let ua='',ca='',ok=false,det='';
+    if(q.type==='text'){const inp=document.getElementById(`eq${idx}`);ua=inp?inp.value.trim():'';ca=q.a||'';ok=ua.toLowerCase()===ca.toLowerCase()||(getSf()&&sim(ua.toLowerCase(),ca.toLowerCase())>.82);}
+    else if(q.type==='multi'){const n=q.requiredCorrect||q.options.filter(o=>o.correct).length;let uc=0,uw=0,sel=[];
+      q.options.forEach((o,oi)=>{const cb=document.getElementById(`ecb${idx}x${oi}`),chk=cb&&cb.checked;if(chk)sel.push(o.text);if(o.correct&&chk)uc++;else if(!o.correct&&chk)uw++;});
+      ok=uc===n&&uw===0;ua=sel.join(', ')||'(inget)';ca=q.options.filter(o=>o.correct).map(o=>o.text).join(', ');det=`${uc}/${n} rätt, ${uw} fel`;}
+    else if(q.type==='fill'){let parts=[],allOk=true;
+      q.blanks.forEach((b,bi)=>{const inp=document.getElementById(`efi${idx}x${bi}`);const uv=inp?inp.value.trim():'';parts.push(uv||'(tomt)');if(!(uv.toLowerCase()===b.trim().toLowerCase()||(getSf()&&sim(uv.toLowerCase(),b.trim().toLowerCase())>.82)))allOk=false;});
+      ua=parts.join(', ');ca=q.blanks.join(', ');ok=allOk;}
+    if(ok)tok++;return{q:q.q,ua,ca,ok,det};
+  });
+  const pct=Math.round((tok/examQsSnap.length)*100);
+  const fb=res.map((r,i)=>`<div class="facit-b"><div class="fnum">${i+1}</div><div class="fbody">
+    <div class="fqtxt">${esc(r.q)}</div>
+    <div class="fans-row"><div class="fans-col"><div class="fans-lbl">Ditt svar</div><div class="ya ${r.ok?'c':'w'}">${esc(r.ua)}</div></div>
+    ${!r.ok?`<div class="fans-col"><div class="fans-lbl">Rätt svar</div><div class="ca">${esc(r.ca)}</div></div>`:''}</div>
+    <div class="verd"><div class="vdot ${r.ok?'c':'w'}"></div><div class="vtxt ${r.ok?'c':'w'}">${r.ok?'Rätt':'Fel'+(r.det?' — '+r.det:'')}</div></div>
+  </div></div>`).join('');
+  document.getElementById('exam-wrap').innerHTML=`
+    <div class="facit-hdr"><div class="facit-ttl">Facit</div><div class="spill">${pct}% — ${tok}/${examQsSnap.length}</div></div>
+    ${fb}
+    <div style="margin-top:20px;display:flex;gap:7px;flex-wrap:wrap">
+      <button class="rb p" onclick="launchExam(currentRunQs)">Kör om</button>
+      <button class="rb g" onclick="goSplash()">Hem</button>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+// ─── MATTE ────────────────────────────────────────────
+function renderMathSetup(){
+  mathOps=['+'];
+  document.getElementById('math-wrap').innerHTML=`
+    <div class="math-header">
+      <div style="margin-bottom:12px"><button class="back-btn" onclick="goSplash()">← Hem</button></div>
+      <div class="math-title">MATTE</div>
+      <div class="math-sub">Välj räknesätt och svårighetsgrad</div>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Räknesätt</div>
+    <div class="math-mode-row">
+      <button class="math-mode-btn on" id="mop-plus" onclick="toggleOp('+',this)">+ Addition</button>
+      <button class="math-mode-btn" id="mop-minus" onclick="toggleOp('-',this)">− Subtraktion</button>
+      <button class="math-mode-btn" id="mop-mul" onclick="toggleOp('×',this)">× Multiplikation</button>
+      <button class="math-mode-btn" id="mop-div" onclick="toggleOp('÷',this)">÷ Division</button>
+    </div>
+    <div class="math-sett">
+      <div class="math-sett-row"><label>Lägsta tal</label><input type="number" id="math-min" value="1" min="0" max="100"></div>
+      <div class="math-sett-row"><label>Högsta tal</label><input type="number" id="math-max" value="20" min="1" max="1000"></div>
+      <div class="math-sett-row"><label>Antal uppgifter</label><input type="number" id="math-total" value="10" min="1" max="50"></div>
+    </div>
+    <button class="math-start-btn" onclick="startMath()">Starta →</button>`;
+}
+
+function toggleOp(op,btn){
+  if(mathOps.includes(op)){if(mathOps.length>1){mathOps=mathOps.filter(o=>o!==op);btn.classList.remove('on');}}
+  else{mathOps.push(op);btn.classList.add('on');}
+}
+
+function startMath(){
+  mathMin=parseInt(document.getElementById('math-min').value)||1;
+  mathMax=parseInt(document.getElementById('math-max').value)||20;
+  mathTotal=parseInt(document.getElementById('math-total').value)||10;
+  if(mathMin>mathMax)mathMin=mathMax;
+  mathQs=[];
+  for(let i=0;i<mathTotal;i++){
+    const op=mathOps[Math.floor(Math.random()*mathOps.length)];
+    let a,b,ans;
+    if(op==='+'||op==='-'){a=rnd(mathMin,mathMax);b=rnd(mathMin,mathMax);if(op==='-'&&b>a)[a,b]=[b,a];ans=op==='+'?a+b:a-b;}
+    else if(op==='×'){a=rnd(Math.min(mathMin,12),Math.min(mathMax,12));b=rnd(mathMin,mathMax);ans=a*b;}
+    else{b=rnd(Math.max(1,mathMin),Math.min(mathMax,12));a=b*rnd(1,Math.min(mathMax,12));ans=a/b;}
+    mathQs.push({a,b,op,ans});
+  }
+  mathIdx=0;mathCorrect=0;mathAnswered=false;
+  renderMathQ();
+}
+
+function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+function renderMathQ(){
+  if(mathIdx>=mathQs.length){renderMathRes();return;}
+  const q=mathQs[mathIdx];
+  const pct=(mathIdx/mathQs.length)*100;
+  mathAnswered=false;
+  document.getElementById('math-wrap').innerHTML=`
+    <div style="margin-bottom:8px"><button class="back-btn" onclick="renderMathSetup()">← Inställningar</button></div>
+    <div class="math-prog">
+      <span class="math-meta">${mathIdx+1}/${mathQs.length}</span>
+      <div class="math-prog-track"><div class="math-prog-fill" style="width:${pct}%"></div></div>
+      <span class="math-meta">✓${mathCorrect}</span>
+    </div>
+    <div class="math-q-card">
+      <div class="math-q-num">Uppgift ${mathIdx+1}</div>
+      <div class="math-expr">${q.a} <span class="op">${q.op}</span> ${q.b} <span class="op">=</span> ?</div>
+      <div class="math-input-row">
+        <input class="math-inp" id="math-inp" type="number" placeholder="?" autofocus
+          onkeydown="if(event.key==='Enter')checkMath()">
+        <button class="math-ck-btn" onclick="checkMath()">OK</button>
+      </div>
+    </div>
+    <div class="math-fb" id="math-fb"></div>
+    <div class="hint-sm">Enter = kontrollera / nästa</div>`;
+  setTimeout(()=>document.getElementById('math-inp')?.focus(),60);
+}
+
+function checkMath(){
+  if(mathAnswered){mathIdx++;renderMathQ();return;}
+  const q=mathQs[mathIdx];mathAnswered=true;
+  const inp=document.getElementById('math-inp');
+  const uv=parseFloat(inp.value);
+  const ok=!isNaN(uv)&&Math.abs(uv-q.ans)<0.001;
+  inp.className='math-inp '+(ok?'c':'w');
+  const fb=document.getElementById('math-fb');
+  if(ok){mathCorrect++;fb.className='math-fb c';fb.textContent='✓ Rätt!';}
+  else{fb.className='math-fb w';fb.textContent=`✗ Fel. Rätt svar: ${q.ans}`;}
+  const btn=document.querySelector('.math-ck-btn');
+  if(btn)btn.textContent=mathIdx+1<mathQs.length?'Nästa →':'Resultat →';
+}
+
+function renderMathRes(){
+  const pct=Math.round((mathCorrect/mathQs.length)*100);
+  const msg=pct>=90?'🏆 Suverän!':pct>=70?'💪 Bra kämpat!':pct>=50?'📚 Halvvägs!':'🔁 Öva mer!';
+  document.getElementById('math-wrap').innerHTML=`<div class="res-wrap">
+    <div class="res-big"><div class="math-res-score">${pct}%</div><div class="res-of">${mathCorrect} av ${mathQs.length}</div></div>
+    <div class="res-msg">${msg}</div>
+    <div class="res-stats"><div class="sc"><div class="sn g">${mathCorrect}</div><div class="sl">Rätt</div></div><div class="sc"><div class="sn r">${mathQs.length-mathCorrect}</div><div class="sl">Fel</div></div><div class="sc"><div class="sn w">${mathQs.length}</div><div class="sl">Totalt</div></div></div>
+    <div class="res-acts">
+      <button class="rb p" onclick="startMath()">Kör igen</button>
+      <button class="rb g" onclick="renderMathSetup()">Inställningar</button>
+      <button class="rb g" onclick="goSplash()">Hem</button>
+    </div></div>`;
+}
+
+// ─── TEMPLATES ────────────────────────────────────────
+const TEMPLATES=[
+  {id:'geo-sv',subject:'Geografi',title:'Sveriges landskap',color:'green-t',questions:[
+    {type:'text',q:'Vad heter Sveriges längsta flod?',a:'Klarälven'},
+    {type:'text',q:'Vilket landskap ligger längst norrut i Sverige?',a:'Lappland'},
+    {type:'multi',q:'Vilka av dessa är svenska landskap?',options:[{text:'Skåne',correct:true},{text:'Gotland',correct:true},{text:'Öland',correct:false},{text:'Småland',correct:true},{text:'Bornholm',correct:false}],requiredCorrect:3},
+    {type:'text',q:'Vad heter Sveriges högsta berg?',a:'Kebnekaise'},
+    {type:'text',q:'Vilket hav gränsar Sverige mot väst?',a:'Nordsjön'},
+    {type:'fill',q:'Sverige har ___ landskap och ___ landsting.',blanks:['25','21'],fullText:'Sverige har ___ landskap och ___ landsting.'},
+  ]},
+  {id:'historia-vk',subject:'Historia',title:'Andra världskriget',color:'blue-t',questions:[
+    {type:'text',q:'Vilket år startade andra världskriget?',a:'1939'},
+    {type:'text',q:'Vilket år slutade andra världskriget?',a:'1945'},
+    {type:'multi',q:'Vilka länder tillhörde Allianserna?',options:[{text:'USA',correct:true},{text:'Storbrittanien',correct:true},{text:'Tyskland',correct:false},{text:'Frankrike',correct:true},{text:'Japan',correct:false}],requiredCorrect:3},
+    {type:'text',q:'Vad hette Nazitysklands ledare?',a:'Adolf Hitler'},
+    {type:'text',q:'Vilket land attackerades den 1 september 1939?',a:'Polen'},
+    {type:'fill',q:'D-dagen ägde rum den ___ juni ___.',blanks:['6','1944'],fullText:'D-dagen ägde rum den ___ juni ___.'},
+  ]},
+  {id:'svenska',subject:'Svenska',title:'Ordklasser',color:'purple-t',questions:[
+    {type:'multi',q:'Vilka av dessa är substantiv?',options:[{text:'Hund',correct:true},{text:'Springa',correct:false},{text:'Skola',correct:true},{text:'Röd',correct:false},{text:'Bil',correct:true}],requiredCorrect:3},
+    {type:'text',q:'Vad kallas ord som beskriver egenskaper, t.ex. "stor" och "röd"?',a:'Adjektiv'},
+    {type:'text',q:'Vad kallas ord som beskriver handlingar, t.ex. "springa"?',a:'Verb'},
+    {type:'fill',q:'Ordet "snabbt" är ett ___ och "snabb" är ett ___.',blanks:['adverb','adjektiv'],fullText:'Ordet "snabbt" är ett ___ och "snabb" är ett ___.'},
+    {type:'text',q:'Vilket pronomen ersätter ett substantiv i tredje person singular?',a:'Han / Hon / Den / Det'},
+  ]},
+  {id:'natur',subject:'Naturvetenskap',title:'Solsystemet',color:'yellow-t',questions:[
+    {type:'text',q:'Hur många planeter finns det i solsystemet?',a:'8'},
+    {type:'text',q:'Vilken är den största planeten i solsystemet?',a:'Jupiter'},
+    {type:'multi',q:'Vilka av dessa är planeter?',options:[{text:'Mars',correct:true},{text:'Pluto',correct:false},{text:'Venus',correct:true},{text:'Solen',correct:false},{text:'Saturnus',correct:true}],requiredCorrect:3},
+    {type:'fill',q:'Jordens avstånd från solen är ungefär ___ miljoner kilometer.',blanks:['150'],fullText:'Jordens avstånd från solen är ungefär ___ miljoner kilometer.'},
+    {type:'text',q:'Vad heter den yttersta planeten i solsystemet?',a:'Neptunus'},
+    {type:'text',q:'Hur lång tid tar det för ljuset att nå från solen till jorden?',a:'8 minuter'},
+  ]},
+  {id:'kropp',subject:'Biologi',title:'Människokroppen',color:'green-t',questions:[
+    {type:'text',q:'Hur många ben har en vuxen människa?',a:'206'},
+    {type:'text',q:'Vad heter hjärtats fyra delar (kammare/förmak × 2)?',a:'Vänster förmak, höger förmak, vänster kammare, höger kammare'},
+    {type:'multi',q:'Vilka organ tillhör matsmältningssystemet?',options:[{text:'Magen',correct:true},{text:'Levern',correct:true},{text:'Lungorna',correct:false},{text:'Tarmen',correct:true},{text:'Hjärtat',correct:false}],requiredCorrect:3},
+    {type:'fill',q:'Blodet transporterar ___ och ___ runt i kroppen.',blanks:['syre','näring'],fullText:'Blodet transporterar ___ och ___ runt i kroppen.'},
+    {type:'text',q:'Vilket organ renar blodet och bildar urin?',a:'Njurarna'},
+  ]},
+  {id:'engelska',subject:'Engelska',title:'Oregelbundna verb',color:'blue-t',questions:[
+    {type:'text',q:'"Go" i preteritum (past tense)?',a:'Went'},
+    {type:'text',q:'"Have" i preteritum?',a:'Had'},
+    {type:'text',q:'"See" i preteritum?',a:'Saw'},
+    {type:'text',q:'"Run" i past participle?',a:'Run'},
+    {type:'fill',q:'"Eat" → ___ (preteritum) → ___ (past participle)',blanks:['ate','eaten'],fullText:'"Eat" → ___ (preteritum) → ___ (past participle)'},
+    {type:'multi',q:'Vilka är oregelbundna verb?',options:[{text:'Go',correct:true},{text:'Walk',correct:false},{text:'Buy',correct:true},{text:'Play',correct:false},{text:'Think',correct:true}],requiredCorrect:3},
+  ]},
+];
+
+function renderTemplates(){
+  const grid=document.getElementById('tpl-grid');
+  grid.innerHTML=TEMPLATES.map(t=>`
+    <div class="tpl-card ${t.color}" onclick="loadTemplate('${t.id}')">
+      <div class="tpl-subject">${t.subject}</div>
+      <div class="tpl-title">${t.title}</div>
+      <div class="tpl-meta"><span>${t.questions.length} frågor</span></div>
+    </div>`).join('');
+}
+
+function loadTemplate(id){
+  const tpl=TEMPLATES.find(t=>t.id===id);if(!tpl)return;
+  currentRunQs=JSON.parse(JSON.stringify(tpl.questions));
+  openRunChooser(currentRunQs);
+}
+
+// ─── UTILS ────────────────────────────────────────────
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sim(a,b){if(a===b)return 1;if(!a||!b)return 0;const lo=a.length>=b.length?a:b,sh=a.length>=b.length?b:a;return(lo.length-lev(lo,sh))/lo.length;}
+function lev(a,b){const m=Array.from({length:b.length+1},(_,i)=>[i]);for(let j=0;j<=a.length;j++)m[0][j]=j;for(let i=1;i<=b.length;i++)for(let j=1;j<=a.length;j++)m[i][j]=b[i-1]===a[j-1]?m[i-1][j-1]:1+Math.min(m[i-1][j-1],m[i-1][j],m[i][j-1]);return m[b.length][a.length];}
+</script>
+</body>
+</html>
